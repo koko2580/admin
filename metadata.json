@@ -1,0 +1,6 @@
+{
+  "name": "Turbo X Game Space (v1.2)",
+  "description": "Clean Mint & White Anime Bento Portal for Turbo X Game Space v1.2 — 120Hz Anti-Drop Engine, 5 Pro Overlay HUDs, and 5 Root-Free Deep Booster Plugins.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

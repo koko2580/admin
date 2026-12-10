@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", "Noto Sans Myanmar", sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Myanmar", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #F7FBFD;
+    color: #0F172A;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Subtle diagonal anime halftone dot grid */
+.bg-anime-halftone {
+  background-image: radial-gradient(rgba(13, 148, 136, 0.09) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+/* Diffused teal-tinted bento card shadow */
+.shadow-bento {
+  box-shadow: 0 12px 32px -8px rgba(13, 148, 136, 0.14);
+}
+
+.shadow-bento-hover {
+  box-shadow: 0 20px 42px -10px rgba(6, 182, 212, 0.22);
+}
+
+/* Katana Slash light sweep */
+@keyframes katana-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-28deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-28deg);
+  }
+}
+
+.group:hover .katana-beam,
+.katana-beam-active {
+  animation: katana-sweep 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Subtle cyber glitch micro-jitter on hover */
+@keyframes cyber-jitter {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    text-shadow: none;
+  }
+  25% {
+    transform: translate3d(-1px, 0.5px, 0);
+    text-shadow: 1.5px 0 #FB7185, -1.5px 0 #00E5FF;
+  }
+  50% {
+    transform: translate3d(1px, -0.5px, 0);
+    text-shadow: -1.5px 0 #FB7185, 1.5px 0 #38BDF8;
+  }
+  75% {
+    transform: translate3d(-0.5px, 0, 0);
+    text-shadow: 1px 0 #00E5FF, -1px 0 #FB7185;
+  }
+}
+
+.group:hover .cyber-glitch-text {
+  animation: cyber-jitter 0.34s steps(2, end) 1;
+}
+
+/* Reduced motion safety */
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .katana-beam,
+  .katana-beam-active,
+  .group:hover .cyber-glitch-text {
+    animation: none !important;
+  }
+}

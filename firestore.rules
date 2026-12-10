@@ -1,0 +1,282 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'tzmy72692@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOptionalHttpsUrl(val) {
+      return val is string && val.size() <= 500 && (val == '' || val.matches('^https://[^\\s]+$'));
+    }
+
+    // Validation blueprint for SiteConfig
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+        'version',
+        'apkFilename',
+        'downloadUrl',
+        'mirrorUrl',
+        'fileSize',
+        'androidSupport',
+        'sha256',
+        'announcementEn',
+        'announcementMy',
+        'downloadsEnabled',
+        'maintenanceMessageEn',
+        'maintenanceMessageMy',
+        'heroHeadlineEn',
+        'heroHeadlineMy',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.keys().hasOnly([
+        'version',
+        'apkFilename',
+        'downloadUrl',
+        'mirrorUrl',
+        'fileSize',
+        'androidSupport',
+        'sha256',
+        'announcementEn',
+        'announcementMy',
+        'downloadsEnabled',
+        'maintenanceMessageEn',
+        'maintenanceMessageMy',
+        'heroHeadlineEn',
+        'heroHeadlineMy',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.version is string && data.version.size() >= 1 && data.version.size() <= 32 &&
+      data.apkFilename is string && data.apkFilename.size() >= 1 && data.apkFilename.size() <= 140 &&
+      isValidOptionalHttpsUrl(data.downloadUrl) &&
+      isValidOptionalHttpsUrl(data.mirrorUrl) &&
+      data.fileSize is string && data.fileSize.size() >= 1 && data.fileSize.size() <= 32 &&
+      data.androidSupport is string && data.androidSupport.size() >= 1 && data.androidSupport.size() <= 48 &&
+      data.sha256 is string && data.sha256.size() >= 1 && data.sha256.size() <= 128 &&
+      data.announcementEn is string && data.announcementEn.size() <= 220 &&
+      data.announcementMy is string && data.announcementMy.size() <= 220 &&
+      data.downloadsEnabled is bool &&
+      data.maintenanceMessageEn is string && data.maintenanceMessageEn.size() <= 200 &&
+      data.maintenanceMessageMy is string && data.maintenanceMessageMy.size() <= 200 &&
+      data.heroHeadlineEn is string && data.heroHeadlineEn.size() >= 1 && data.heroHeadlineEn.size() <= 160 &&
+      data.heroHeadlineMy is string && data.heroHeadlineMy.size() >= 1 && data.heroHeadlineMy.size() <= 160 &&
+      data.updatedAt is timestamp && data.updatedAt == request.time &&
+      data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid;
+    }
+
+    // Validation blueprint for ReleaseEntry
+    function isValidReleaseEntry(data) {
+      return data.keys().hasAll([
+        'ep',
+        'version',
+        'titleEn',
+        'titleMy',
+        'summaryEn',
+        'summaryMy',
+        'downloadUrl',
+        'isPublished',
+        'createdAt',
+        'authorId'
+      ]) &&
+      data.keys().hasOnly([
+        'ep',
+        'version',
+        'titleEn',
+        'titleMy',
+        'summaryEn',
+        'summaryMy',
+        'downloadUrl',
+        'isPublished',
+        'createdAt',
+        'authorId'
+      ]) &&
+      data.ep is string && data.ep.size() >= 1 && data.ep.size() <= 16 &&
+      data.version is string && data.version.size() >= 1 && data.version.size() <= 32 &&
+      data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 140 &&
+      data.titleMy is string && data.titleMy.size() >= 1 && data.titleMy.size() <= 140 &&
+      data.summaryEn is string && data.summaryEn.size() >= 1 && data.summaryEn.size() <= 400 &&
+      data.summaryMy is string && data.summaryMy.size() >= 1 && data.summaryMy.size() <= 400 &&
+      isValidOptionalHttpsUrl(data.downloadUrl) &&
+      data.isPublished is bool &&
+      data.createdAt is timestamp &&
+      data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128;
+    }
+
+    function isValidAdsConfig(data) {
+      return data.keys().hasAll([
+        'adsEnabled',
+        'bannerTitle',
+        'bannerDesc',
+        'bannerImageUrl',
+        'bannerLinkUrl',
+        'bannerCtaText',
+        'modalAdTitle',
+        'modalAdDesc',
+        'modalAdImageUrl',
+        'modalAdLinkUrl',
+        'modalAdCtaText',
+        'adsenseClientId',
+        'adsenseSlotId',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.keys().hasOnly([
+        'adsEnabled',
+        'bannerTitle',
+        'bannerDesc',
+        'bannerImageUrl',
+        'bannerLinkUrl',
+        'bannerCtaText',
+        'modalAdTitle',
+        'modalAdDesc',
+        'modalAdImageUrl',
+        'modalAdLinkUrl',
+        'modalAdCtaText',
+        'adsenseClientId',
+        'adsenseSlotId',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.adsEnabled is bool &&
+      data.bannerTitle is string && data.bannerTitle.size() <= 100 &&
+      data.bannerDesc is string && data.bannerDesc.size() <= 220 &&
+      isValidOptionalHttpsUrl(data.bannerImageUrl) &&
+      isValidOptionalHttpsUrl(data.bannerLinkUrl) &&
+      data.bannerCtaText is string && data.bannerCtaText.size() <= 40 &&
+      data.modalAdTitle is string && data.modalAdTitle.size() <= 100 &&
+      data.modalAdDesc is string && data.modalAdDesc.size() <= 180 &&
+      isValidOptionalHttpsUrl(data.modalAdImageUrl) &&
+      isValidOptionalHttpsUrl(data.modalAdLinkUrl) &&
+      data.modalAdCtaText is string && data.modalAdCtaText.size() <= 40 &&
+      data.adsenseClientId is string && data.adsenseClientId.size() <= 40 &&
+      (data.adsenseClientId == '' || data.adsenseClientId.matches('^ca-pub-[0-9]{10,20}$')) &&
+      data.adsenseSlotId is string && data.adsenseSlotId.size() <= 30 &&
+      (data.adsenseSlotId == '' || data.adsenseSlotId.matches('^[0-9]{6,20}$')) &&
+      data.updatedAt is timestamp && data.updatedAt == request.time &&
+      data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid;
+    }
+
+    // Live website config singleton (public single-doc get; admin-only write)
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'live';
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(configId) && configId == 'live' && isValidSiteConfig(incoming());
+      allow update: if isAdmin() && isValidId(configId) && configId == 'live' && isValidSiteConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'version',
+          'apkFilename',
+          'downloadUrl',
+          'mirrorUrl',
+          'fileSize',
+          'androidSupport',
+          'sha256',
+          'announcementEn',
+          'announcementMy',
+          'downloadsEnabled',
+          'maintenanceMessageEn',
+          'maintenanceMessageMy',
+          'heroHeadlineEn',
+          'heroHeadlineMy',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // Live website ads configuration singleton (public single-doc get; admin-only write)
+    match /adsConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'live';
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(configId) && configId == 'live' && isValidAdsConfig(incoming());
+      allow update: if isAdmin() && isValidId(configId) && configId == 'live' && isValidAdsConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'adsEnabled',
+          'bannerTitle',
+          'bannerDesc',
+          'bannerImageUrl',
+          'bannerLinkUrl',
+          'bannerCtaText',
+          'modalAdTitle',
+          'modalAdDesc',
+          'modalAdImageUrl',
+          'modalAdLinkUrl',
+          'modalAdCtaText',
+          'adsenseClientId',
+          'adsenseSlotId',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // Release changelog entries (published entries readable publicly; admin full control)
+    match /releaseHistory/{releaseId} {
+      allow get: if isValidId(releaseId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isAdmin() && isValidId(releaseId) && isValidReleaseEntry(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().authorId == request.auth.uid;
+      allow update: if isAdmin() && isValidId(releaseId) && isValidReleaseEntry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().authorId == existing().authorId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'ep',
+          'version',
+          'titleEn',
+          'titleMy',
+          'summaryEn',
+          'summaryMy',
+          'downloadUrl',
+          'isPublished'
+        ]);
+      allow delete: if isAdmin() && isValidId(releaseId);
+    }
+
+    // Admin role documents (immutable via client SDK)
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // Connection probe document for startup health check
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+  }
+}

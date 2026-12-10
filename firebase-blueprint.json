@@ -1,0 +1,333 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Real-time live website configuration and APK download metadata controlled by the verified site admin.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Current release version label (e.g. v1.2.0)"
+        },
+        "apkFilename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "APK filename shown in the download modal"
+        },
+        "downloadUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(|https://[^\\s]+)$",
+          "description": "Primary HTTPS direct APK download URL"
+        },
+        "mirrorUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(|https://[^\\s]+)$",
+          "description": "Optional backup HTTPS mirror download URL"
+        },
+        "fileSize": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Displayed APK file size"
+        },
+        "androidSupport": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Supported Android OS range"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "SHA-256 verification checksum"
+        },
+        "announcementEn": {
+          "type": "string",
+          "maxLength": 220,
+          "description": "Optional live English site announcement banner text"
+        },
+        "announcementMy": {
+          "type": "string",
+          "maxLength": 220,
+          "description": "Optional live Burmese site announcement banner text"
+        },
+        "downloadsEnabled": {
+          "type": "boolean",
+          "description": "Master kill switch controlling whether public APK downloads are active"
+        },
+        "maintenanceMessageEn": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Message shown in English when downloads are paused"
+        },
+        "maintenanceMessageMy": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Message shown in Burmese when downloads are paused"
+        },
+        "heroHeadlineEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Live editable English hero headline"
+        },
+        "heroHeadlineMy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Live editable Burmese hero headline"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of admin who performed the update"
+        }
+      },
+      "required": [
+        "version",
+        "apkFilename",
+        "downloadUrl",
+        "mirrorUrl",
+        "fileSize",
+        "androidSupport",
+        "sha256",
+        "announcementEn",
+        "announcementMy",
+        "downloadsEnabled",
+        "maintenanceMessageEn",
+        "maintenanceMessageMy",
+        "heroHeadlineEn",
+        "heroHeadlineMy",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "ReleaseEntry": {
+      "title": "ReleaseEntry",
+      "description": "Published release history card displayed in the changelog timeline.",
+      "type": "object",
+      "properties": {
+        "ep": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Episode badge label (e.g. EP 04)"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Release version title"
+        },
+        "titleEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "English release title"
+        },
+        "titleMy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Burmese release title"
+        },
+        "summaryEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "English release notes summary"
+        },
+        "summaryMy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Burmese release notes summary"
+        },
+        "downloadUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(|https://[^\\s]+)$",
+          "description": "Optional direct download link for this version"
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether this release entry is visible to public visitors"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Admin UID who created this entry"
+        }
+      },
+      "required": [
+        "ep",
+        "version",
+        "titleEn",
+        "titleMy",
+        "summaryEn",
+        "summaryMy",
+        "downloadUrl",
+        "isPublished",
+        "createdAt",
+        "authorId"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted admin role assignment record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["role"]
+    },
+    "AdsConfig": {
+      "title": "AdsConfig",
+      "description": "Real-time website advertisement and sponsor banner configuration controlled by the verified site admin.",
+      "type": "object",
+      "properties": {
+        "adsEnabled": {
+          "type": "boolean",
+          "description": "Master switch to show or hide advertisement slots across the website"
+        },
+        "bannerTitle": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Main page ad banner headline"
+        },
+        "bannerDesc": {
+          "type": "string",
+          "maxLength": 220,
+          "description": "Main page ad banner description"
+        },
+        "bannerImageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(|https://[^\\s]+)$",
+          "description": "Optional HTTPS banner image URL"
+        },
+        "bannerLinkUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(|https://[^\\s]+)$",
+          "description": "Target HTTPS destination URL when clicking the main ad banner"
+        },
+        "bannerCtaText": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Button label on the main ad banner"
+        },
+        "modalAdTitle": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Download modal sponsor card headline"
+        },
+        "modalAdDesc": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Download modal sponsor card description"
+        },
+        "modalAdImageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(|https://[^\\s]+)$",
+          "description": "Optional HTTPS thumbnail image URL for download modal ad"
+        },
+        "modalAdLinkUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(|https://[^\\s]+)$",
+          "description": "Target HTTPS URL for the download modal ad"
+        },
+        "modalAdCtaText": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Button label on the download modal ad"
+        },
+        "adsenseClientId": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(|ca-pub-[0-9]{10,20})$",
+          "description": "Optional Google AdSense Publisher ID (ca-pub-...)"
+        },
+        "adsenseSlotId": {
+          "type": "string",
+          "maxLength": 30,
+          "pattern": "^(|[0-9]{6,20})$",
+          "description": "Optional Google AdSense numeric Slot ID"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Admin UID who updated the ads config"
+        }
+      },
+      "required": [
+        "adsEnabled",
+        "bannerTitle",
+        "bannerDesc",
+        "bannerImageUrl",
+        "bannerLinkUrl",
+        "bannerCtaText",
+        "modalAdTitle",
+        "modalAdDesc",
+        "modalAdImageUrl",
+        "modalAdLinkUrl",
+        "modalAdCtaText",
+        "adsenseClientId",
+        "adsenseSlotId",
+        "updatedAt",
+        "updatedBy"
+      ]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Singleton live configuration document at /siteConfig/live for real-time website & download link updates."
+    },
+    "/adsConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AdsConfig" },
+      "description": "Singleton live advertisement configuration document at /adsConfig/live."
+    },
+    "/releaseHistory/{releaseId}": {
+      "schema": { "$ref": "#/entities/ReleaseEntry" },
+      "description": "Dynamic release history entries published by the site admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Verified administrator role documents."
+    }
+  }
+}
